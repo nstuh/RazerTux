@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from evdev import ecodes as E
 from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt, Signal
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
@@ -37,6 +38,56 @@ _MODES = [
     ("repeat_n", QT_TRANSLATE_NOOP("ActionDialog", "Repeat n times")),
     ("while_held", QT_TRANSLATE_NOOP("ActionDialog", "While pressed")),
     ("toggle", QT_TRANSLATE_NOOP("ActionDialog", "Toggle (on/off)")),
+]
+
+_PRESET_KEYS = [
+    ("Page Up", E.KEY_PAGEUP),
+    ("Page Down", E.KEY_PAGEDOWN),
+    ("Home", E.KEY_HOME),
+    ("End", E.KEY_END),
+    ("Insert", E.KEY_INSERT),
+    ("Delete", E.KEY_DELETE),
+    ("Browser Back", E.KEY_BACK),
+    ("Browser Forward", E.KEY_FORWARD),
+    ("Browser Refresh", E.KEY_REFRESH),
+    ("Media Play / Pause", E.KEY_PLAYPAUSE),
+    ("Media Stop", E.KEY_STOPCD),
+    ("Media Next Track", E.KEY_NEXTSONG),
+    ("Media Previous Track", E.KEY_PREVIOUSSONG),
+    ("Volume Up", E.KEY_VOLUMEUP),
+    ("Volume Down", E.KEY_VOLUMEDOWN),
+    ("Mute", E.KEY_MUTE),
+    ("Print Screen", E.KEY_SYSRQ),
+    ("Scroll Lock", E.KEY_SCROLLLOCK),
+    ("Pause / Break", E.KEY_PAUSE),
+    ("Menu / App", E.KEY_COMPOSE),
+    ("F13", E.KEY_F13),
+    ("F14", E.KEY_F14),
+    ("F15", E.KEY_F15),
+    ("F16", E.KEY_F16),
+    ("F17", E.KEY_F17),
+    ("F18", E.KEY_F18),
+    ("F19", E.KEY_F19),
+    ("F20", E.KEY_F20),
+    ("F21", E.KEY_F21),
+    ("F22", E.KEY_F22),
+    ("F23", E.KEY_F23),
+    ("F24", E.KEY_F24),
+    ("Numpad 0", E.KEY_KP0),
+    ("Numpad 1", E.KEY_KP1),
+    ("Numpad 2", E.KEY_KP2),
+    ("Numpad 3", E.KEY_KP3),
+    ("Numpad 4", E.KEY_KP4),
+    ("Numpad 5", E.KEY_KP5),
+    ("Numpad 6", E.KEY_KP6),
+    ("Numpad 7", E.KEY_KP7),
+    ("Numpad 8", E.KEY_KP8),
+    ("Numpad 9", E.KEY_KP9),
+    ("Numpad +", E.KEY_KPPLUS),
+    ("Numpad -", E.KEY_KPMINUS),
+    ("Numpad *", E.KEY_KPASTERISK),
+    ("Numpad /", E.KEY_KPSLASH),
+    ("Numpad Enter", E.KEY_KPENTER),
 ]
 
 
@@ -142,6 +193,16 @@ class ActionDialog(QDialog):
             self.type_combo.addItem(self.tr(text), key)
         self.capture = KeyCapture()
         self.capture.changed.connect(self._update)
+        self.preset_combo = QComboBox()
+        self.preset_combo.addItem(self.tr("Pick key …"), None)
+        for label, code in _PRESET_KEYS:
+            self.preset_combo.addItem(label, code)
+        self.preset_combo.currentIndexChanged.connect(self._on_preset_picked)
+        self._input_row = QWidget()
+        input_lay = QHBoxLayout(self._input_row)
+        input_lay.setContentsMargins(0, 0, 0, 0)
+        input_lay.addWidget(self.capture, 1)
+        input_lay.addWidget(self.preset_combo)
         self.macro_combo = QComboBox()
         for mid, m in macros.items():
             self.macro_combo.addItem(m.name, mid)
@@ -156,7 +217,7 @@ class ActionDialog(QDialog):
         form = QFormLayout()
         form.addRow(self.tr("Action:"), self.type_combo)
         self._rows = {
-            "capture": (QLabel(self.tr("Input:")), self.capture),
+            "capture": (QLabel(self.tr("Input:")), self._input_row),
             "macro": (QLabel(self.tr("Macro:")), self.macro_combo),
             "mode": (QLabel(self.tr("Mode:")), self.mode_combo),
             "count": (QLabel(self.tr("Count:")), self.count_spin),
@@ -190,6 +251,16 @@ class ActionDialog(QDialog):
     # -- test/driver helpers -------------------------------------------------
     def select_type(self, key: str) -> None:
         self.type_combo.setCurrentIndex(self.type_combo.findData(key))
+
+    def _on_preset_picked(self, index: int) -> None:
+        code = self.preset_combo.itemData(index)
+        if code is None:
+            return
+        self.capture.press(code)
+        self.capture.release(code)
+        self.preset_combo.blockSignals(True)
+        self.preset_combo.setCurrentIndex(0)
+        self.preset_combo.blockSignals(False)
 
     def select_macro(self, macro_id: str) -> None:
         self.macro_combo.setCurrentIndex(self.macro_combo.findData(macro_id))

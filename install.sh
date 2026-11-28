@@ -25,23 +25,15 @@ set -euo pipefail
 # reading answers from the terminal instead of the pipe. This if-block is one command: bash
 # has read all of it before it runs, so nothing after it is read from the pipe.
 if [ ! -f "$(dirname -- "${BASH_SOURCE[0]:-/nonexistent/x}")/packaging/PKGBUILD" ]; then
-  RAZERTUX_REPO="${RAZERTUX_REPO:-https://github.com/anoraknophobia/RazerTux}"
+  RAZERTUX_REPO="${RAZERTUX_REPO:-https://github.com/nstuh/RazerTux}"
+  RAZERTUX_BRANCH="${RAZERTUX_BRANCH:-main}"
   command -v curl >/dev/null && command -v tar >/dev/null \
     || { echo ":: error: curl and tar are needed to download RazerTux" >&2; exit 1; }
-  ver="${RAZERTUX_VERSION:-}"
-  if [ -z "$ver" ]; then
-    ver="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$RAZERTUX_REPO/releases/latest")" \
-      || { echo ":: error: could not look up the newest RazerTux release" >&2; exit 1; }
-    ver="${ver##*/tag/}"
-  fi
-  ver="${ver#v}"
-  [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
-    || { echo ":: error: unexpected RazerTux version '$ver'" >&2; exit 1; }
   tmp="$(mktemp -d)"
   trap 'rm -rf -- "$tmp"' EXIT
-  printf '\033[1;32m::\033[0m Downloading RazerTux %s\n' "$ver"
-  curl -fsSL "$RAZERTUX_REPO/archive/refs/tags/v$ver.tar.gz" | tar -xz -C "$tmp" --strip-components=1 \
-    || { echo ":: error: could not download RazerTux $ver" >&2; exit 1; }
+  printf '\033[1;32m::\033[0m Downloading RazerTux (%s)\n' "$RAZERTUX_BRANCH"
+  curl -fsSL "$RAZERTUX_REPO/archive/refs/heads/$RAZERTUX_BRANCH.tar.gz" | tar -xz -C "$tmp" --strip-components=1 \
+    || { echo ":: error: could not download RazerTux ($RAZERTUX_BRANCH)" >&2; exit 1; }
   rc=0
   if (: </dev/tty) 2>/dev/null; then
     bash "$tmp/install.sh" "$@" </dev/tty || rc=$?
