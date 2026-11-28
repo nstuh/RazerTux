@@ -38,6 +38,10 @@ _SPECIAL_NAMES = {
     E.KEY_PAUSE: QT_TRANSLATE_NOOP("keynames", "Pause"), E.KEY_NUMLOCK: QT_TRANSLATE_NOOP("keynames", "Num"), E.KEY_COMPOSE: QT_TRANSLATE_NOOP("keynames", "Menu"),
     E.KEY_BACK: QT_TRANSLATE_NOOP("keynames", "Browser Back"), E.KEY_FORWARD: QT_TRANSLATE_NOOP("keynames", "Browser Forward"),
     E.KEY_REFRESH: QT_TRANSLATE_NOOP("keynames", "Browser Refresh"),
+    E.KEY_PLAYPAUSE: QT_TRANSLATE_NOOP("keynames", "Play/Pause"), E.KEY_STOPCD: QT_TRANSLATE_NOOP("keynames", "Stop"),
+    E.KEY_NEXTSONG: QT_TRANSLATE_NOOP("keynames", "Next Track"), E.KEY_PREVIOUSSONG: QT_TRANSLATE_NOOP("keynames", "Previous Track"),
+    E.KEY_VOLUMEUP: QT_TRANSLATE_NOOP("keynames", "Volume Up"), E.KEY_VOLUMEDOWN: QT_TRANSLATE_NOOP("keynames", "Volume Down"),
+    E.KEY_MUTE: QT_TRANSLATE_NOOP("keynames", "Mute"),
 }
 _BUTTON_NAMES = {
     E.BTN_LEFT: QT_TRANSLATE_NOOP("keynames", "Left Click"), E.BTN_RIGHT: QT_TRANSLATE_NOOP("keynames", "Right Click"),
