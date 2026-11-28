@@ -42,7 +42,7 @@ lighting and battery for Razer mice, with a tray icon. English, German, Spanish 
 Open a terminal and run, as your normal user (not with `sudo`):
 
 ```
-curl -fsSL https://raw.githubusercontent.com/anoraknophobia/RazerTux/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/nstuh/RazerTux/main/install.sh | bash
 ```
 
 Then unplug the mouse, plug it in again and open **RazerTux** from the application menu.
