@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 from razertux import __version__
 from razertux.config.store import ConfigStore
 
-REPO = "anoraknophobia/RazerTux"
+REPO = "nstuh/RazerTux"
 LATEST_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
 UPDATE_COMMAND = (f"curl -fsSL https://raw.githubusercontent.com/{REPO}/main/install.sh | bash")
 DAY_MS = 24 * 3600 * 1000
@@ -78,7 +78,7 @@ class UpdateChecker(QObject):
         self.current = current
         self._fetch = fetch if fetch is not None else QtFetch(self)
         self.latest: tuple[str, str] | None = None
-        self.enabled = store.load_settings().update_check
+        self.enabled = False
         self.timer = QTimer(self)
         self.timer.setInterval(DAY_MS)
         self.timer.timeout.connect(self.check)
@@ -89,7 +89,8 @@ class UpdateChecker(QObject):
         QTimer.singleShot(START_DELAY_MS, self.check)
 
     def set_enabled(self, on: bool) -> None:
-        self.enabled = on
+        on = False
+        self.enabled = False
         s = self.store.load_settings()
         s.update_check = on
         self.store.save_settings(s)
@@ -97,8 +98,7 @@ class UpdateChecker(QObject):
             self.check()
 
     def check(self) -> None:
-        if self.enabled:
-            self._fetch(LATEST_URL, self._on_reply)
+        return
 
     def _on_reply(self, data: Any) -> None:
         if not isinstance(data, dict) or not is_newer(str(data.get("tag_name", "")), self.current):
