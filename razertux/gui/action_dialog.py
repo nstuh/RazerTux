@@ -7,7 +7,7 @@ from evdev import ecodes as E
 from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt, Signal
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
+    QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
     QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
@@ -41,6 +41,18 @@ _MODES = [
 ]
 
 _PRESET_KEYS = [
+    ("F1", E.KEY_F1),
+    ("F2", E.KEY_F2),
+    ("F3", E.KEY_F3),
+    ("F4", E.KEY_F4),
+    ("F5", E.KEY_F5),
+    ("F6", E.KEY_F6),
+    ("F7", E.KEY_F7),
+    ("F8", E.KEY_F8),
+    ("F9", E.KEY_F9),
+    ("F10", E.KEY_F10),
+    ("F11", E.KEY_F11),
+    ("F12", E.KEY_F12),
     ("Page Up", E.KEY_PAGEUP),
     ("Page Down", E.KEY_PAGEDOWN),
     ("Home", E.KEY_HOME),
@@ -198,6 +210,19 @@ class ActionDialog(QDialog):
         for label, code in _PRESET_KEYS:
             self.preset_combo.addItem(label, code)
         self.preset_combo.currentIndexChanged.connect(self._on_preset_picked)
+        self._mod_checks = [
+            (E.KEY_LEFTCTRL, QCheckBox("Ctrl")),
+            (E.KEY_LEFTALT, QCheckBox("Alt")),
+            (E.KEY_LEFTSHIFT, QCheckBox("Shift")),
+            (E.KEY_LEFTMETA, QCheckBox("Meta")),
+        ]
+        self._mod_row = QWidget()
+        mod_lay = QHBoxLayout(self._mod_row)
+        mod_lay.setContentsMargins(0, 0, 0, 0)
+        for _code, cb in self._mod_checks:
+            cb.toggled.connect(self._on_mod_toggled)
+            mod_lay.addWidget(cb)
+        mod_lay.addStretch(1)
         self._input_row = QWidget()
         input_lay = QHBoxLayout(self._input_row)
         input_lay.setContentsMargins(0, 0, 0, 0)
@@ -217,6 +242,7 @@ class ActionDialog(QDialog):
         form = QFormLayout()
         form.addRow(self.tr("Action:"), self.type_combo)
         self._rows = {
+            "modifiers": (QLabel(self.tr("Modifiers:")), self._mod_row),
             "capture": (QLabel(self.tr("Input:")), self._input_row),
             "macro": (QLabel(self.tr("Macro:")), self.macro_combo),
             "mode": (QLabel(self.tr("Mode:")), self.mode_combo),
@@ -252,12 +278,36 @@ class ActionDialog(QDialog):
     def select_type(self, key: str) -> None:
         self.type_combo.setCurrentIndex(self.type_combo.findData(key))
 
+    def _sync_mod_checks(self) -> None:
+        active = set(self.capture.codes)
+        alt_map = {
+            E.KEY_LEFTCTRL: {E.KEY_LEFTCTRL, E.KEY_RIGHTCTRL},
+            E.KEY_LEFTALT: {E.KEY_LEFTALT, E.KEY_RIGHTALT},
+            E.KEY_LEFTSHIFT: {E.KEY_LEFTSHIFT, E.KEY_RIGHTSHIFT},
+            E.KEY_LEFTMETA: {E.KEY_LEFTMETA, E.KEY_RIGHTMETA},
+        }
+        for code, cb in self._mod_checks:
+            cb.blockSignals(True)
+            cb.setChecked(bool(active & alt_map[code]))
+            cb.blockSignals(False)
+
+    def _on_mod_toggled(self, _checked: bool = False) -> None:
+        if not self.capture.combo_mode:
+            return
+        non_mods = [c for c in self.capture.codes if c not in MODIFIER_CODES]
+        mods = [code for code, cb in self._mod_checks if cb.isChecked()]
+        self.capture.set_codes(mods + non_mods)
+
     def _on_preset_picked(self, index: int) -> None:
         code = self.preset_combo.itemData(index)
         if code is None:
             return
-        self.capture.press(code)
-        self.capture.release(code)
+        if self.capture.combo_mode:
+            mods = [m for m, cb in self._mod_checks if cb.isChecked()]
+            self.capture.set_codes(mods + [code])
+        else:
+            self.capture.press(code)
+            self.capture.release(code)
         self.preset_combo.blockSignals(True)
         self.preset_combo.setCurrentIndex(0)
         self.preset_combo.blockSignals(False)
@@ -301,7 +351,8 @@ class ActionDialog(QDialog):
         self.capture.combo_mode = t == "combo"
         if was_combo != self.capture.combo_mode:
             self.capture.clear_codes()
-        show = {"capture": t in ("key", "combo"), "macro": t == "macro",
+        self._sync_mod_checks()
+        show = {"modifiers": t == "combo", "capture": t in ("key", "combo"), "macro": t == "macro",
                 "mode": t == "macro", "count": t == "macro" and self.mode_combo.currentData() == "repeat_n"}
         for name, (label, field) in self._rows.items():
             label.setVisible(show[name])
