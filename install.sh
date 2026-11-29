@@ -6,7 +6,7 @@
 #   ./install.sh --help
 #
 #   Without a download first (newest release; add "-s -- --uninstall" to bash to remove):
-#   curl -fsSL https://raw.githubusercontent.com/anoraknophobia/RazerTux/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/nstuh/RazerTux/main/install.sh | bash
 #
 # Run it as your normal user from the unpacked source folder; it asks for your password
 # (sudo) for the system-wide steps.
@@ -284,7 +284,7 @@ main() {
     install_arch
   else
     warn "RazerTux has not been used with a real mouse on this distribution yet (work in progress)."
-    warn "Please report problems or success: https://github.com/anoraknophobia/RazerTux/issues"
+    warn "Please report problems or success: https://github.com/nstuh/RazerTux/issues"
     install_generic "$family"
   fi
   start_service

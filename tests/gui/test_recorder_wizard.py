@@ -371,7 +371,7 @@ def test_submit_opens_issue_url(make):
     send = w.pages["send"]
     send.submit_btn.click()
     assert len(w.opened_urls) == 1
-    assert w.opened_urls[0].startswith("https://github.com/anoraknophobia/RazerTux/issues/new?")
+    assert w.opened_urls[0].startswith("https://github.com/nstuh/RazerTux/issues/new?")
     assert "report=" in w.opened_urls[0]
 
 

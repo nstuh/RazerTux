@@ -352,7 +352,7 @@ def _hex4(v) -> str:
     return f"{v:04x}" if isinstance(v, int) and not isinstance(v, bool) else str(v or "?")[:8]
 
 
-def issue_url(report: Report, repo: str = "anoraknophobia/RazerTux",
+def issue_url(report: Report, repo: str = "nstuh/RazerTux",
               file_name: str = "razertux-report.json") -> tuple[str, bool]:
     """Prefilled new-issue URL; second value is False when the JSON had to be left out to stay <= 8000 chars.
     Then the report field says which saved file to attach instead."""

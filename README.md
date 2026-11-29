@@ -5,7 +5,7 @@ lighting and battery for Razer mice, with a tray icon. English, German, Spanish 
 
 > **Not an official Razer product; not affiliated with Razer Inc.** "Razer" and "Naga" are
 > trademarks of Razer Inc.; RazerTux uses no Razer logos.
-> Project: <https://github.com/anoraknophobia/RazerTux>
+> Project: <https://github.com/nstuh/RazerTux>
 >
 > **Work in progress – vibe coded.** A hobby project, written almost entirely by an AI coding
 > assistant (Claude Code) under the direction of its maintainer. It has an automated test
@@ -60,14 +60,14 @@ Then unplug the mouse, plug it in again and open **RazerTux** from the applicati
 | Distributions without systemd | not supported |
 
 Tried it on a distribution that is not tested yet? Please tell us how it went in an
-[issue](https://github.com/anoraknophobia/RazerTux/issues).
+[issue](https://github.com/nstuh/RazerTux/issues).
 
 <details>
 <summary>Install from the source, manual install on Arch, what gets installed</summary>
 
 **From the source** (if you want to read the script first): `git clone` this repository or
 download `Source code (tar.gz)` from
-[Releases](https://github.com/anoraknophobia/RazerTux/releases), then run `./install.sh` in
+[Releases](https://github.com/nstuh/RazerTux/releases), then run `./install.sh` in
 that folder (`./install.sh --uninstall` removes it again).
 
 **Manual install on Arch:**
@@ -113,7 +113,7 @@ with a picture of their size; RazerTux never reads what you type.
 > send to the project. This is the way to get your device supported:
 > [open a device report][device-report].
 
-[device-report]: https://github.com/anoraknophobia/RazerTux/issues/new?template=device-report.yml
+[device-report]: https://github.com/nstuh/RazerTux/issues/new?template=device-report.yml
 
 1. Click **"Add unknown device"** at the top right (or Help → "Record device…"), or run
    `razertux-record`.
@@ -130,7 +130,7 @@ device; the light test uses NOSTORE only and disappears on its own.
 **Something does not work on a supported device?** Open a [bug report][bug-report]; the
 form asks for everything needed, including the text from **"Copy diagnostics"** in the app.
 
-[bug-report]: https://github.com/anoraknophobia/RazerTux/issues/new?template=bug-report.yml
+[bug-report]: https://github.com/nstuh/RazerTux/issues/new?template=bug-report.yml
 
 <details>
 <summary>For maintainers</summary>
@@ -201,7 +201,7 @@ RazerTux needs no kernel module and does not need
 Translations are JSON files in `razertux/i18n/<lang>.json`
 (`{"context": {"English text": "translation"}}`); `tests/test_i18n.py` checks that every text
 is translated. Changes per version:
-[Releases](https://github.com/anoraknophobia/RazerTux/releases) or `CHANGELOG.md`.
+[Releases](https://github.com/nstuh/RazerTux/releases) or `CHANGELOG.md`.
 
 ## Credits and license
 

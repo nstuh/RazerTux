@@ -129,7 +129,7 @@ def test_pkgbuild_names_and_relations():
         assert line in lines, line
     assert "depends=(python python-evdev pyside6 python-pyudev python-dbus-fast polkit)" in p
     assert "license=('GPL-2.0-or-later')" in p and "arch=('any')" in p
-    assert [l for l in lines if l.startswith("url=")] == ["url='https://github.com/anoraknophobia/RazerTux'"]
+    assert [l for l in lines if l.startswith("url=")] == ["url='https://github.com/nstuh/RazerTux'"]
     rest = "\n".join(l for l in lines if not l.startswith(("replaces=", "conflicts=")))
     for old in ("naga-config", "naga_config", "nagaconfig"):
         assert old not in rest
@@ -230,7 +230,7 @@ def test_readme_names_disclaimer_without_old_name():
     head = readme[:800]
     assert "Not an official Razer product; not affiliated with Razer Inc." in head
     assert "OpenRazer" in readme and "GPL" in readme
-    assert "https://github.com/anoraknophobia/RazerTux" in head
+    assert "https://github.com/nstuh/RazerTux" in head
     # the former project name is not mentioned on GitHub
     for old in ("naga-config", "naga_config", "nagaconfig", "formerly"):
         assert old not in readme

@@ -84,7 +84,7 @@ def test_url_fields_match_yaml():
     assert set(q) - {"template", "title"} <= ids
     assert {"device", "summary", "battery", "report", "notes"} == ids
     assert q["template"] == ["device-report.yml"] and q["title"][0].startswith("[device] ")
-    assert urlparse(url).path == "/anoraknophobia/RazerTux/issues/new"
+    assert urlparse(url).path == "/nstuh/RazerTux/issues/new"
 
 
 def test_yaml_form_attributes():

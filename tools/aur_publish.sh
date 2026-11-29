@@ -15,7 +15,7 @@ DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 
 ver="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' "$ROOT/razertux/__init__.py")"
 [ -n "$ver" ] || { echo "version not found" >&2; exit 1; }
-curl -fsIL -o /dev/null "https://github.com/anoraknophobia/RazerTux/archive/refs/tags/v$ver.tar.gz" \
+curl -fsIL -o /dev/null "https://github.com/nstuh/RazerTux/archive/refs/tags/v$ver.tar.gz" \
   || { echo "GitHub release v$ver not found - release first" >&2; exit 1; }
 
 if [ ! -d "$AUR_DIR/.git" ]; then
